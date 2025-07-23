@@ -1,0 +1,93 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: ${DJANGO_DB_NAME}
+      POSTGRES_USER: ${DJANGO_DB_USER}
+      POSTGRES_PASSWORD: ${DJANGO_DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  web:
+    build: .
+    command: gunicorn credit_approval.wsgi:application --bind 0.0.0.0:8000 --log-level info
+    volumes:
+      - static_data:/app/static
+      - media_data:/app/media
+      - logs_data:/app/logs
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - backend
+
+  celery:
+    build: .
+    # Custom command: only wait for DB, then start celery worker
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until nc -z "$DJANGO_DB_HOST" "$DJANGO_DB_PORT"; do
+          echo "Waiting for database...";
+          sleep 2;
+        done;
+        celery -A credit_approval worker -l info
+    volumes:
+      - static_data:/app/static
+      - logs_data:/app/logs
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    restart: always
+    networks:
+      - backend
+    environment:
+      - CELERY_WORKER=1
+
+volumes:
+  postgres_data:
+  static_data:
+  media_data:
+  logs_data:
+
+networks:
+  backend:
+    driver: bridge

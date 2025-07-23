@@ -1,0 +1,12 @@
+[2025-07-22 19:52:14,130] INFO api.request Request 06a6b03d-e28a-49bd-8f67-6e2e5febaf24 GET /
+[2025-07-22 19:52:14,335] INFO api.request Response 06a6b03d-e28a-49bd-8f67-6e2e5febaf24 404 0.205s
+[2025-07-22 19:52:19,377] INFO api.request Request 35422ecc-b192-4926-92c9-fd8a09cac506 GET /
+[2025-07-22 19:52:19,388] INFO api.request Response 35422ecc-b192-4926-92c9-fd8a09cac506 404 0.011s
+[2025-07-22 19:52:24,426] INFO api.request Request 16565afa-ceef-4d62-a083-93dded469cdb GET /
+[2025-07-22 19:52:24,436] INFO api.request Response 16565afa-ceef-4d62-a083-93dded469cdb 404 0.010s
+[2025-07-22 19:52:29,475] INFO api.request Request e718a6d9-b76f-45fd-a87c-ce360c8ee1ec GET /
+[2025-07-22 19:52:29,485] INFO api.request Response e718a6d9-b76f-45fd-a87c-ce360c8ee1ec 404 0.010s
+[2025-07-22 19:52:34,543] INFO api.request Request 7595b231-bddf-40f9-ac19-3ae686352bdc GET /
+[2025-07-22 19:52:34,551] INFO api.request Response 7595b231-bddf-40f9-ac19-3ae686352bdc 404 0.008s
+[2025-07-22 19:52:39,590] INFO api.request Request d2cf7791-c0ba-421a-842c-87a9d30b8d79 GET /
+[2025-07-22 19:52:39,599] INFO api.request Response d2cf7791-c0ba-421a-842c-87a9d30b8d79 404 0.009s
