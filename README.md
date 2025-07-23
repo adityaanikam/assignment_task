@@ -130,7 +130,7 @@ See `.env.example` for all required variables (DB, Redis, Django settings).
   ```json
   {
     "loan_id": 1,
-    "customer": { ... },
+    "customer": { john },
     "loan_amount": 100000.0,
     "tenure": 12,
     "interest_rate": 12.5,
@@ -149,8 +149,8 @@ See `.env.example` for all required variables (DB, Redis, Django settings).
 - **Response:**
   ```json
   [
-    { "loan_id": 1, ... },
-    { "loan_id": 2, ... }
+    { "loan_id": 1, . },
+    { "loan_id": 2, . }
   ]
   ```
 
