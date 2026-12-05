@@ -38,7 +38,8 @@ COPY . /app/
 # Ensure static, media, data, and logs directories exist and are owned by appuser and are writable
 RUN mkdir -p /app/static /app/media /app/data /app/logs \
     && chown -R appuser:appuser /app/static /app/media /app/data /app/logs \
-    && chmod -R 775 /app/static /app/media /app/data /app/logs
+    && chmod -R 775 /app/static /app/media /app/data /app/logs \
+    && chown appuser:appuser /app
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE 1

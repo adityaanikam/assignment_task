@@ -5,6 +5,7 @@ celery
 redis
 pytest
 pytest-django
+pytest-cov
 factory-boy
 coverage
 gunicorn

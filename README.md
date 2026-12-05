@@ -237,7 +237,7 @@ See `.env.example` for all required variables (DB, Redis, Django settings).
 - To add endpoints: create serializer, view, and URL
 - To modify scoring: update `core/credit_scoring.py`
 - For migrations: `python manage.py makemigrations && python manage.py migrate`
-- For tests: `pytest --cov=.`
+- For tests: `docker-compose up -d --build`, then `docker-compose exec web pytest` (coverage is reported by default)
 - For contributions: follow code style, add tests, update docs
 
 ## Final Integration Verification
