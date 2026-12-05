@@ -39,23 +39,7 @@ class CheckEligibilityView(APIView):
         reason = result.get('reason', '')
         recommended_interest_rate = result.get('recommended_interest_rate', None)
 
-        # Apply business rules for approval and interest
-        approval_status = 'rejected'
-        corrected_interest_rate = float(interest_rate)
-        if credit_score > 50:
-            approval_status = 'approved'
-        elif 30 < credit_score <= 50:
-            if float(interest_rate) > 12.0:
-                approval_status = 'approved'
-            else:
-                approval_status = 'rejected'
-        elif 10 < credit_score <= 30:
-            if float(interest_rate) > 16.0:
-                approval_status = 'approved'
-            else:
-                approval_status = 'rejected'
-        else:
-            approval_status = 'rejected'
+        approval_status = 'approved' if eligible else 'rejected'
 
         # Calculate monthly installment using compound interest
         # Formula: EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
@@ -68,7 +52,7 @@ class CheckEligibilityView(APIView):
             emi = P / n if n > 0 else 0
 
         response_data = {
-            'eligible': eligible and approval_status == 'approved',
+            'eligible': eligible,
             'reason': reason,
             'credit_score': credit_score,
             'recommended_interest_rate': recommended_interest_rate,

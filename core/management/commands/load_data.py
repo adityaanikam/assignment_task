@@ -1,4 +1,5 @@
 import logging
+from celery import chain
 from django.core.management.base import BaseCommand
 from core.tasks import ingest_customer_data, ingest_loan_data
 
@@ -10,10 +11,9 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE('Starting data ingestion...'))
         try:
-            customer_result = ingest_customer_data.delay()
-            loan_result = ingest_loan_data.delay()
-            self.stdout.write(self.style.SUCCESS('Customer ingestion task triggered.'))
-            self.stdout.write(self.style.SUCCESS('Loan ingestion task triggered.'))
+            # Loans refer to customers, so they are loaded second
+            chain(ingest_customer_data.si(), ingest_loan_data.si()).delay()
+            self.stdout.write(self.style.SUCCESS('Customer and loan ingestion triggered.'))
             self.stdout.write('Monitor Celery logs for progress and errors.')
         except Exception as e:
             logger.error(f'Error triggering ingestion tasks: {e}')

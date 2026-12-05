@@ -19,22 +19,25 @@ def test_full_credit_approval_flow():
     assert reg_resp.status_code == 201
     customer_id = reg_resp.data['customer_id']
 
-    # 2. Check eligibility
-    elig_resp = client.post(reverse('check-eligibility'), {
-        "customer_id": customer_id,
-        "loan_amount": 120000,
-        "interest_rate": 12.0,
-        "tenure": 12
-    }, format='json')
+    # 2. Check eligibility: a new customer has a score of 50, so needs more than 12%
+    low_rate = {"customer_id": customer_id, "loan_amount": 120000, "interest_rate": 12.0, "tenure": 12}
+    low_resp = client.post(reverse('check-eligibility'), low_rate, format='json')
+    assert low_resp.data['eligible'] is False
+    today = date.today()
+    low_create = client.post(reverse('create-loan'), dict(
+        low_rate, start_date=today, end_date=today + timedelta(days=365)
+    ), format='json')
+    assert low_create.status_code == 400
+
+    elig_resp = client.post(reverse('check-eligibility'), dict(low_rate, interest_rate=13.0), format='json')
     assert elig_resp.status_code == 200
     assert elig_resp.data['eligible'] is True
 
     # 3. Create loan
-    today = date.today()
     create_resp = client.post(reverse('create-loan'), {
         "customer_id": customer_id,
         "loan_amount": 120000,
-        "interest_rate": 12.0,
+        "interest_rate": 13.0,
         "tenure": 12,
         "start_date": today,
         "end_date": today + timedelta(days=365)

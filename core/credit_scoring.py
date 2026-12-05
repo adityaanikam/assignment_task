@@ -122,23 +122,26 @@ def check_loan_eligibility(customer_id, loan_amount, interest_rate, tenure):
 
     # Calculate credit score
     credit_score = calculate_credit_score(customer_id)
-    corrected_interest_rate = get_corrected_interest_rate(credit_score)
-
-    # If credit score is too low, reject
-    if credit_score < 30:
-        return {
-            'eligible': False,
-            'reason': 'Credit score too low',
-            'credit_score': credit_score,
-            'recommended_interest_rate': corrected_interest_rate
-        }
-
-    return {
-        'eligible': True,
-        'reason': 'Eligible',
+    result = {
         'credit_score': credit_score,
-        'recommended_interest_rate': corrected_interest_rate
+        'recommended_interest_rate': get_corrected_interest_rate(credit_score),
     }
+
+    # The lower the credit score, the higher the interest rate has to be
+    if credit_score > 50:
+        required_rate = None
+    elif credit_score > 30:
+        required_rate = 12
+    elif credit_score > 10:
+        required_rate = 16
+    else:
+        return dict(result, eligible=False, reason='Credit score too low')
+
+    if required_rate is not None and float(interest_rate) <= required_rate:
+        reason = f'Interest rate must be above {required_rate}% for this credit score'
+        return dict(result, eligible=False, reason=reason)
+
+    return dict(result, eligible=True, reason='Eligible')
 
 
 def get_corrected_interest_rate(credit_score):
